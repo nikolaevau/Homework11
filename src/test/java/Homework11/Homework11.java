@@ -1,5 +1,7 @@
 package Homework11;
 
+import Homework11.pages.MainPage;
+import Homework11.pages.SearchResultPage;
 import com.codeborne.selenide.Configuration;
 import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.logevents.SelenideLogger;
@@ -15,9 +17,14 @@ import static com.codeborne.selenide.Selenide.*;
 
 public class Homework11 {
 
+    MainPage mainPage;
+
     @BeforeAll
     static void setupAllure() {
-        SelenideLogger.addListener("AllureSelenide", new AllureSelenide());
+        SelenideLogger.addListener("AllureSelenide", new AllureSelenide()
+                .screenshots(true)
+                .savePageSource(false)
+        );
     }
 
     @BeforeEach
@@ -31,24 +38,22 @@ public class Homework11 {
     @Test
     void yandexSearchTest() {
         Allure.step("Открываем главную страницу Яндекс", () -> {
-            open("https://ya.ru");
+            mainPage = MainPage.open();
+            mainPage.waitForPageLoad();
         });
 
-        Allure.step("Вводим в поиск 'Базы отдыха Казань'", () -> {
-            $("#text").setValue("Базы отдыха Казань");
-        });
-
-        Allure.step("Нажимаем кнопку «Найти»", () -> {
-            $("button[type='submit']").click();
+        Allure.step("Вводим в поиск 'Базы отдыха Казань' и Нажимаем кнопку «Найти»", () -> {
+            mainPage.getSearchBlock().searchFor("Базы отдыха Казань");
         });
 
         Allure.step("Проверяем, что в левом верхнем углу отображается красный значок", () -> {
-            $("path[fill='#F8604A']").shouldBe(visible);
+            SearchResultPage searchPage = new SearchResultPage();
+            searchPage.checkLogoIsDisplayed();
         });
     }
 
     @AfterEach
     void tearDown() {
-        Selenide.closeWebDriver();
+        closeWebDriver();
     }
 }
